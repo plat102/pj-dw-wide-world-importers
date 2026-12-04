@@ -30,6 +30,33 @@ make up catalog_reader bi_up   # reports at http://127.0.0.1:3000
 
 The extraction needs a read-only login on the source; `infrastructure/mssql/prepare_extraction_login.sql` creates one. It grants `db_datareader` and nothing beyond it — no writes, no schema changes, no CDC.
 
+## How to run
+
+The day-to-day loop once `Quick start` is done.
+
+**Refresh the warehouse.** Needs the stack and a filled-in `.env`.
+
+```bash
+make up       # start the object store and the DuckLake catalog
+make extract  # reload raw from the source
+make build    # check raw holds one complete load, then dbt build
+make shape    # every relation with its row and column count
+```
+
+`make build` runs the `complete_dlt_load` test before anything else, so a half-finished load stops the build instead of reaching `core` and `marts`.
+
+**Change code without the stack.** No Docker, no `.env`.
+
+```bash
+make check       # what CI runs, and what to run before pushing
+make parse       # parse the dbt project
+make build_empty # every dbt model and test on an empty raw schema
+```
+
+**Stop.** `make down` stops the stack and keeps the data. `make clean_storage` also deletes the lake and its catalog, raw included.
+
+Every other target is listed under [Commands](#commands).
+
 ## Overview
 
 | Layer          | Technology                           | Role                                                       |
